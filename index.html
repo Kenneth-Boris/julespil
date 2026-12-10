@@ -1,5 +1,17 @@
 <!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sneboldkamp - julehighscore</title><style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#102f2c;font-family:system-ui,Arial,sans-serif;color:#17352f;padding:12px}.game{position:relative;width:min(96vw,640px);height:min(86vh,720px);min-height:530px;overflow:hidden;border-radius:22px;border:3px solid #fff9;background:linear-gradient(#91c9e1 0 61%,#f6fbfc 61%);box-shadow:0 20px 60px #0005;touch-action:manipulation}.mountains{position:absolute;bottom:37%;width:100%;height:25%;background:linear-gradient(145deg,transparent 0 19%,#dceef3 19% 35%,transparent 35% 41%,#cce6ed 41% 57%,transparent 57% 62%,#e8f4f6 62% 78%,transparent 78%)}.trees{position:absolute;bottom:25%;left:0;right:0;display:flex;justify-content:space-around;font-size:55px;pointer-events:none}.hud{position:absolute;z-index:10;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}.pill{background:#fffdf3;padding:8px 12px;border-radius:99px;font-weight:800}.target{position:absolute;z-index:5;width:76px;height:96px;display:grid;place-items:center;font-size:64px;cursor:pointer;user-select:none;touch-action:manipulation;animation:pop .15s ease-out;filter:drop-shadow(0 4px 3px #0003)}@keyframes pop{from{transform:translateY(40px) scale(.7)}to{transform:none}}.splat{position:absolute;z-index:9;pointer-events:none;font-size:35px;animation:fade .5s forwards}@keyframes fade{to{opacity:0;transform:scale(1.8)}}.panel{position:absolute;z-index:30;inset:0;display:grid;place-items:center;overflow:auto;padding:14px;background:#123b36ed;text-align:center}.card{width:min(100%,430px);max-height:100%;overflow:auto;background:#fff9e8;padding:20px;border-radius:22px;box-shadow:0 14px 45px #0004}.card h1{font-size:clamp(26px,6vw,40px);margin:4px 0}.card p{line-height:1.4;margin:9px 0}.big{font-size:48px}.hidden{display:none}button{border:0;border-radius:99px;padding:12px 20px;background:#b5252d;color:white;font-size:16px;font-weight:800;cursor:pointer;margin:7px 3px}button:disabled{opacity:.5;cursor:wait}button.secondary{background:#21564b}input{width:100%;padding:11px;border:2px solid #a4b7b0;border-radius:10px;font:inherit}label{display:block;text-align:left;font-weight:700;margin-top:12px}.hint{font-size:12px;color:#566a62}.status{font-size:13px;min-height:20px;color:#8b232b}.board{margin:10px 0;text-align:left;padding-left:27px;max-height:140px;overflow:auto}.board li{padding:3px 0;border-bottom:1px solid #ddd}.board li span{float:right;font-weight:800}.msg{position:absolute;z-index:20;top:70px;left:50%;transform:translateX(-50%);font-weight:900;font-size:22px;pointer-events:none}
+.game:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    min-height: 0;
+    max-width: none;
+    border: none;
+    border-radius: 0;
+}
+
+.game:fullscreen .target {
+    font-size: 76px;
+}
 </style></head><body><main class="game" id="game"><div class="mountains"></div><div class="trees">🌲 🌲 🌲 🌲</div><div class="hud"><div class="pill">❄️ <span id="score">0</span> point</div><div class="pill">⏱ <span id="time">30</span> sek.</div></div><div class="msg" id="msg" aria-live="polite"></div><div id="field"></div>
 <section class="panel" id="start"><div class="card"><div class="big">⛄❄️</div><h1>Sneboldkamp!</h1><p>Ram så mange snemænd som muligt på <b>30 sekunder</b>. Hver træffer giver 10 point.</p><button id="startBtn">Start kampen</button><h2>🏆 Top 10</h2><ol class="board" id="boardStart"><li>Henter resultater…</li></ol><p class="status" id="startStatus"></p></div></section>
 <section class="panel hidden" id="end"><div class="card"><div class="big">☃️</div><h1>Kampen er slut!</h1><p><b><span id="final">0</span> point</b> · <span id="hits">0</span> træffere</p><p id="verdict"></p><label for="playerName">Dit navn eller initialer (maks. 20 tegn)</label><input id="playerName" maxlength="20" autocomplete="nickname" placeholder="Fx Kenneth"><button id="saveBtn">Gem min score</button><p class="status" id="saveStatus" role="status"></p><h2>🏆 Top 10</h2><ol class="board" id="boardEnd"><li>Henter resultater…</li></ol><button class="secondary" id="againBtn">Spil igen</button></div></section></main>
@@ -17,5 +29,15 @@ function spawn(){if(!running)return;clearTarget();const t=document.createElement
 function begin(){running=false;clearInterval(tick);clearTimeout(spawnTimeout);clearTarget();score=hits=0;time=30;saved=false;$('#score').textContent=0;$('#time').textContent=30;$('#saveBtn').disabled=false;$('#saveStatus').textContent='';$('#start').classList.add('hidden');$('#end').classList.add('hidden');running=true;spawn();tick=setInterval(()=>{time--;$('#time').textContent=time;if(time<=0)finish()},1000)}
 function finish(){running=false;clearInterval(tick);clearTimeout(spawnTimeout);clearTarget();$('#final').textContent=score;$('#hits').textContent=hits;$('#verdict').textContent=hits>=20?'Ingen snemand er sikker i nærheden af dig!':hits>=10?'Flot skudt! Rensdyrene er imponerede.':'Vanterne kan godt tåle en tur mere.';$('#end').classList.remove('hidden');leaderboard()}
 async function save(){if(saved)return;const name=$('#playerName').value.trim(),status=$('#saveStatus');if(!name||name.length>20){status.textContent='Skriv et navn på 1-20 tegn.';return}if(!Number.isInteger(score)||score<0||score>999){status.textContent='Resultatet ligger uden for den tilladte grænse (0-999).';return}$('#saveBtn').disabled=true;status.textContent='Gemmer…';try{await request('highscores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name,score})});saved=true;status.textContent='✅ Resultatet er gemt!';await leaderboard()}catch(e){status.textContent='Kunne ikke gemme: '+e.message;$('#saveBtn').disabled=false}}
-$('#startBtn').addEventListener('click',begin);$('#againBtn').addEventListener('click',begin);$('#saveBtn').addEventListener('click',save);leaderboard();})();
+$('#startBtn').addEventListener('click', async () => {
+    try {
+        if (!document.fullscreenElement) {
+            await game.requestFullscreen();
+        }
+    } catch (error) {
+        console.log('Fuld skærm understøttes ikke:', error);
+    }
+
+    begin();
+}); $('#againBtn').addEventListener('click',begin);$('#saveBtn').addEventListener('click',save);leaderboard();})();
 </script></body></html>
