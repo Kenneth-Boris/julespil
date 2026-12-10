@@ -1,45 +1,133 @@
-<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sneboldkamp - julehighscore</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#102f2c;font-family:system-ui,Arial,sans-serif;color:#17352f;padding:12px}.game{position:relative;width:min(96vw,640px);height:min(86vh,720px);min-height:530px;overflow:hidden;border-radius:22px;border:3px solid #fff9;background:linear-gradient(#91c9e1 0 61%,#f6fbfc 61%);box-shadow:0 20px 60px #0005;touch-action:manipulation}.mountains{position:absolute;bottom:37%;width:100%;height:25%;background:linear-gradient(145deg,transparent 0 19%,#dceef3 19% 35%,transparent 35% 41%,#cce6ed 41% 57%,transparent 57% 62%,#e8f4f6 62% 78%,transparent 78%)}.trees{position:absolute;bottom:25%;left:0;right:0;display:flex;justify-content:space-around;font-size:55px;pointer-events:none}.hud{position:absolute;z-index:10;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}.pill{background:#fffdf3;padding:8px 12px;border-radius:99px;font-weight:800}.target{position:absolute;z-index:5;width:76px;height:96px;display:grid;place-items:center;font-size:64px;cursor:pointer;user-select:none;touch-action:manipulation;animation:pop .15s ease-out;filter:drop-shadow(0 4px 3px #0003)}@keyframes pop{from{transform:translateY(40px) scale(.7)}to{transform:none}}.splat{position:absolute;z-index:9;pointer-events:none;font-size:35px;animation:fade .5s forwards}@keyframes fade{to{opacity:0;transform:scale(1.8)}}.panel{position:absolute;z-index:30;inset:0;display:grid;place-items:center;overflow:auto;padding:14px;background:#123b36ed;text-align:center}.card{width:min(100%,430px);max-height:100%;overflow:auto;background:#fff9e8;padding:20px;border-radius:22px;box-shadow:0 14px 45px #0004}.card h1{font-size:clamp(26px,6vw,40px);margin:4px 0}.card p{line-height:1.4;margin:9px 0}.big{font-size:48px}.hidden{display:none}button{border:0;border-radius:99px;padding:12px 20px;background:#b5252d;color:white;font-size:16px;font-weight:800;cursor:pointer;margin:7px 3px}button:disabled{opacity:.5;cursor:wait}button.secondary{background:#21564b}input{width:100%;padding:11px;border:2px solid #a4b7b0;border-radius:10px;font:inherit}label{display:block;text-align:left;font-weight:700;margin-top:12px}.hint{font-size:12px;color:#566a62}.status{font-size:13px;min-height:20px;color:#8b232b}.board{margin:10px 0;text-align:left;padding-left:27px;max-height:140px;overflow:auto}.board li{padding:3px 0;border-bottom:1px solid #ddd}.board li span{float:right;font-weight:800}.msg{position:absolute;z-index:20;top:70px;left:50%;transform:translateX(-50%);font-weight:900;font-size:22px;pointer-events:none}
-.game:fullscreen {
-    width: 100vw;
-    height: 100vh;
-    min-height: 0;
-    max-width: none;
-    border: none;
-    border-radius: 0;
-}
-
-.game:fullscreen .target {
-    font-size: 76px;
-}
-</style></head><body><main class="game" id="game"><div class="mountains"></div><div class="trees">🌲 🌲 🌲 🌲</div><div class="hud"><div class="pill">❄️ <span id="score">0</span> point</div><div class="pill">⏱ <span id="time">30</span> sek.</div></div><div class="msg" id="msg" aria-live="polite"></div><div id="field"></div>
-<section class="panel" id="start"><div class="card"><div class="big">⛄❄️</div><h1>Sneboldkamp!</h1><p>Ram så mange snemænd som muligt på <b>30 sekunder</b>. Hver træffer giver 10 point.</p><button id="startBtn">Start kampen</button><h2>🏆 Top 10</h2><ol class="board" id="boardStart"><li>Henter resultater…</li></ol><p class="status" id="startStatus"></p></div></section>
-<section class="panel hidden" id="end"><div class="card"><div class="big">☃️</div><h1>Kampen er slut!</h1><p><b><span id="final">0</span> point</b> · <span id="hits">0</span> træffere</p><p id="verdict"></p><label for="playerName">Dit navn eller initialer (maks. 20 tegn)</label><input id="playerName" maxlength="20" autocomplete="nickname" placeholder="Fx Kenneth"><button id="saveBtn">Gem min score</button><p class="status" id="saveStatus" role="status"></p><h2>🏆 Top 10</h2><ol class="board" id="boardEnd"><li>Henter resultater…</li></ol><button class="secondary" id="againBtn">Spil igen</button></div></section></main>
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fyld julemandens sæk | Julespil</title>
+<style>
+:root{--forest:#173b33;--red:#b62630;--cream:#fff8e8;--ink:#14392f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{min-height:100dvh;display:grid;place-items:center;padding:12px;background:#102d27;color:var(--cream)}
+.game{position:relative;width:min(96vw,560px);height:min(86dvh,720px);min-height:min(520px,94dvh);overflow:hidden;border:3px solid #ffffff99;border-radius:24px;background:linear-gradient(#214f68 0%,#6b9fb0 61%,#e8f1ef 61%,#f9fcfc 100%);box-shadow:0 20px 60px #0005;touch-action:none;isolation:isolate}
+.game:fullscreen{width:100vw;height:100dvh;min-height:0;max-width:none;border:0;border-radius:0}
+.game::before{content:"✦  ·  ✧  ·  ✦  ·  ✧  ·  ✦";position:absolute;left:3%;right:3%;top:22%;text-align:center;color:#fff8;font-size:20px;letter-spacing:12px;pointer-events:none}
+.landscape{position:absolute;bottom:21%;width:100%;height:24%;background:linear-gradient(150deg,transparent 0 15%,#d3e8e8 15% 35%,transparent 35% 42%,#c4dfe1 42% 61%,transparent 61% 67%,#e3f1f0 67% 83%,transparent 83%);pointer-events:none}
+.trees{position:absolute;bottom:27%;width:100%;display:flex;justify-content:space-around;font-size:clamp(30px,7vw,54px);pointer-events:none;opacity:.9}
+.hud{position:absolute;z-index:10;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px}.pill{background:#fffaf0;color:var(--ink);padding:9px 13px;border-radius:99px;font-weight:800;box-shadow:0 3px 10px #0002}
+#stage{position:absolute;inset:0;touch-action:none}.item{position:absolute;top:0;left:0;font-size:42px;line-height:1;user-select:none;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 2px #0002)}
+#sack{position:absolute;bottom:30px;left:0;width:108px;height:78px;border:5px solid #8c1c23;border-radius:16px 16px 38px 38px;background:#b5262c;box-shadow:inset 0 9px #d94d50,0 8px 10px #0002;z-index:8;will-change:left}
+#sack::before{content:"";position:absolute;left:10px;right:10px;top:-10px;height:18px;border-radius:50%;background:#6e171c;border:5px solid #f1d0a0}
+#sack::after{content:"🎅";position:absolute;left:30px;top:19px;font-size:34px}
+#message{position:absolute;z-index:11;top:65px;left:50%;transform:translateX(-50%);font-weight:900;font-size:22px;color:var(--ink);text-shadow:0 2px #fff;white-space:nowrap;pointer-events:none}
+.panel{position:absolute;z-index:20;inset:0;display:grid;place-items:center;overflow:auto;padding:16px;background:#10392fef;text-align:center;touch-action:pan-y}
+.card{width:min(100%,420px);max-height:100%;overflow:auto;background:var(--cream);color:var(--ink);border-radius:24px;padding:22px 22px;box-shadow:0 16px 45px #0004}
+.card h1{font-size:clamp(27px,6vw,40px);line-height:1.1;margin:5px 0 12px}.card h2{font-size:23px;margin:16px 0 8px}.card p{line-height:1.4;margin:9px 0}.big{font-size:48px}
+button{border:0;border-radius:99px;padding:13px 22px;background:var(--red);color:white;font-size:16px;font-weight:800;cursor:pointer;margin:8px 3px}button.secondary{background:#205c4f}button:disabled{opacity:.5;cursor:default}
+label{display:block;text-align:left;font-weight:700;margin:12px 0 5px}input{width:100%;padding:12px;border:2px solid #9ab4ac;border-radius:10px;font:inherit}input:focus-visible,button:focus-visible{outline:3px solid #f2b63e;outline-offset:2px}
+.board{max-height:150px;overflow:auto;text-align:left;padding-left:27px;margin:8px 0}.board li{padding:5px 0;border-bottom:1px solid #d7d7cb;overflow-wrap:anywhere}.board li span{float:right;font-weight:800;margin-left:8px}.status{font-size:13px;color:#a12b31;overflow-wrap:anywhere;min-height:18px}.hint{font-size:13px;opacity:.8}.hidden{display:none}
+@media(max-height:560px){.card{padding:12px 18px}.big{font-size:35px}.card h1{font-size:27px}.card p{margin:5px 0}}
+</style>
+</head>
+<body>
+<main class="game" id="game" aria-label="Fyld julemandens sæk">
+ <div class="landscape"></div><div class="trees" aria-hidden="true"><span>🌲</span><span>🌲</span><span>🌲</span><span>🌲</span></div>
+ <div class="hud"><div class="pill">🎁 <span id="score">0</span> point</div><div class="pill">⏱ <span id="time">20</span> sek.</div></div>
+ <div id="message" aria-live="polite"></div><div id="stage"><div id="sack"></div></div>
+ <section id="start" class="panel"><div class="card"><div class="big">🎅🎁</div><h1>Fyld julemandens sæk!</h1><p>Fang så mange gaver som muligt på <strong>20 sekunder</strong>.</p><p>🎁 +1 &nbsp; ⭐ +3 &nbsp; 🥔 −2</p><p class="hint">Flyt sækken med musen, fingeren eller piletasterne.</p><button type="button" id="startBtn">Start spillet</button><h2>🏆 Top 10</h2><ol id="boardStart" class="board"><li>Henter resultater…</li></ol><p id="startStatus" class="status" role="status"></p></div></section>
+ <section id="end" class="panel hidden"><div class="card"><div class="big">🎄</div><h1>Julen er reddet!</h1><p><strong><span id="finalScore">0</span> point</strong></p><p id="verdict"></p><label for="playerName">Dit navn eller initialer (maks. 20 tegn)</label><input id="playerName" maxlength="20" autocomplete="nickname" placeholder="Fx Kenneth"><button type="button" id="saveBtn">Gem min score</button><p id="saveStatus" class="status" role="status"></p><h2>🏆 Top 10</h2><ol id="boardEnd" class="board"><li>Henter resultater…</li></ol><button type="button" class="secondary" id="againBtn">Spil igen</button></div></section>
+</main>
 <script>
-/* KONFIGURATION: Indsæt kun din sb_publishable_ nøgle her. ALDRIG sb_secret_ eller service_role. */
-const SUPABASE_URL='https://qwzobfabqwisfgigtfrz.supabase.co';
-const SUPABASE_KEY='sb_publishable_SsKs1dm2KcXrYhNFRzna8A_KVi8n1Wd';
-(()=>{const $=s=>document.querySelector(s),game=$('#game'),field=$('#field');let running=false,score=0,hits=0,time=30,target=null,spawnTimeout=null,tick=null,spawnToken=0,saved=false;
-const configured=()=>SUPABASE_KEY.startsWith('sb_publishable_');
-async function request(path,options={}){if(!configured())throw Error('Indsæt din Publishable key i HTML-filen først.');const res=await fetch(SUPABASE_URL+'/rest/v1/'+path,{...options,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...options.headers}});if(!res.ok){const body=await res.text();throw Error('Supabase-fejl '+res.status+': '+body.slice(0,150))}
-                                      const text = await res.text(); return text ? JSON.parse(text) : null;}
-async function leaderboard(){const boards=[$('#boardStart'),$('#boardEnd')];try{const rows=await request('highscores?select=name,score&order=score.desc,created_at.asc&limit=10');for(const board of boards){board.replaceChildren();if(!rows.length){const li=document.createElement('li');li.textContent='Ingen resultater endnu. Bliv den første!';board.append(li)}for(const row of rows){const li=document.createElement('li'),points=document.createElement('span');li.textContent=String(row.name).slice(0,20)+' ';points.textContent=Number(row.score)+' point';li.append(points);board.append(li)}}$('#startStatus').textContent=''}catch(e){for(const b of boards){b.replaceChildren();const li=document.createElement('li');li.textContent='Highscore er ikke tilgængelig endnu.';b.append(li)}$('#startStatus').textContent=e.message}}
-function clearTarget(){if(target){target.remove();target=null}}
-function spawn(){if(!running)return;clearTarget();const t=document.createElement('div');t.className='target';t.textContent='⛄';t.setAttribute('aria-label','Ram snemanden');t.style.left=(12+Math.random()*Math.max(1,game.clientWidth-100))+'px';t.style.top=(95+Math.random()*Math.max(1,game.clientHeight-230))+'px';field.append(t);target=t;const token=++spawnToken;t.addEventListener('pointerdown',e=>{e.stopPropagation();if(!running||target!==t)return;score+=10;hits++;$('#score').textContent=score;const r=game.getBoundingClientRect(),s=document.createElement('div');s.className='splat';s.textContent='❄️';s.style.left=e.clientX-r.left-15+'px';s.style.top=e.clientY-r.top-15+'px';game.append(s);setTimeout(()=>s.remove(),500);$('#msg').textContent='Plet! +10';setTimeout(()=>$('#msg').textContent='',350);clearTimeout(spawnTimeout);clearTarget();spawnTimeout=setTimeout(spawn,150)},{once:true});spawnTimeout=setTimeout(()=>{if(target===t&&token===spawnToken){clearTarget();spawn()}},Math.max(440,950-(30-time)*12))}
-function begin(){running=false;clearInterval(tick);clearTimeout(spawnTimeout);clearTarget();score=hits=0;time=30;saved=false;$('#score').textContent=0;$('#time').textContent=30;$('#saveBtn').disabled=false;$('#saveStatus').textContent='';$('#start').classList.add('hidden');$('#end').classList.add('hidden');running=true;spawn();tick=setInterval(()=>{time--;$('#time').textContent=time;if(time<=0)finish()},1000)}
-function finish(){running=false;clearInterval(tick);clearTimeout(spawnTimeout);clearTarget();$('#final').textContent=score;$('#hits').textContent=hits;$('#verdict').textContent=hits>=20?'Ingen snemand er sikker i nærheden af dig!':hits>=10?'Flot skudt! Rensdyrene er imponerede.':'Vanterne kan godt tåle en tur mere.';$('#end').classList.remove('hidden');leaderboard()}
-async function save(){if(saved)return;const name=$('#playerName').value.trim(),status=$('#saveStatus');if(!name||name.length>20){status.textContent='Skriv et navn på 1-20 tegn.';return}if(!Number.isInteger(score)||score<0||score>999){status.textContent='Resultatet ligger uden for den tilladte grænse (0-999).';return}$('#saveBtn').disabled=true;status.textContent='Gemmer…';try{await request('highscores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name,score})});saved=true;status.textContent='✅ Resultatet er gemt!';await leaderboard()}catch(e){status.textContent='Kunne ikke gemme: '+e.message;$('#saveBtn').disabled=false}}
-$('#startBtn').addEventListener('click', () => {
+// INDSÆT KUN DIN OFFENTLIGE SUPABASE PUBLISHABLE KEY HER.
+// Brug aldrig en secret key eller service_role key i en HTML-fil.
+const SUPABASE_URL = 'https://qwzobfabqwisfgigtfrz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_SsKs1dm2KcXrYhNFRzna8A_KVi8n1Wd';
 
-    // Kun fuldskærm på mobil
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-
-    if (isMobile && game.requestFullscreen && !document.fullscreenElement) {
-        game.requestFullscreen().catch(error => {
-            console.log('Fuldskærm ikke tilgængelig:', error);
-        });
-    }
-
-    begin();
-}); $('#againBtn').addEventListener('click',begin);$('#saveBtn').addEventListener('click',save);leaderboard();})();
-</script></body></html>
+(()=>{
+ const $=s=>document.querySelector(s);
+ const game=$('#game'),stage=$('#stage'),sack=$('#sack');
+ let running=false,score=0,remaining=20,sackLeft=0,items=[],spawnTimeout=null,timer=null,frame=null,lastFrame=0,runId=0,saved=false;
+ const configured=()=>SUPABASE_KEY.startsWith('sb_publishable_');
+ async function api(path,options={}){
+   if(!configured())throw Error('Indsæt din Publishable key i HTML-filen først.');
+   const response=await fetch(SUPABASE_URL+'/rest/v1/'+path,{
+     ...options,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...options.headers}
+   });
+   if(!response.ok){const body=await response.text();throw Error('Supabase-fejl '+response.status+': '+body.slice(0,150));}
+   // Supabase kan svare med tom body ved INSERT, også når indsættelsen lykkes.
+   const text=await response.text();return text?JSON.parse(text):null;
+ }
+ async function loadBoard(){
+   const boards=[$('#boardStart'),$('#boardEnd')];
+   try{
+     const rows=await api('highscores?select=name,score&order=score.desc,created_at.asc&limit=10');
+     for(const board of boards){board.replaceChildren();if(!rows.length){const li=document.createElement('li');li.textContent='Ingen resultater endnu. Bliv den første!';board.append(li);}
+       for(const row of rows){const li=document.createElement('li'),points=document.createElement('span');li.textContent=String(row.name).slice(0,20)+' ';points.textContent=Number(row.score)+' point';li.append(points);board.append(li);}
+     }
+     $('#startStatus').textContent='';
+   }catch(error){for(const board of boards){board.replaceChildren();const li=document.createElement('li');li.textContent='Highscore kan ikke vises endnu.';board.append(li);}$('#startStatus').textContent=error.message;}
+ }
+ function moveSack(left){sackLeft=Math.max(0,Math.min(game.clientWidth-sack.offsetWidth,left));sack.style.left=sackLeft+'px';}
+ function clearItems(){for(const item of items)item.el.remove();items=[];}
+ function spawn(id){if(!running||id!==runId)return;
+   const chance=Math.random();const icon=chance<.7?'🎁':chance<.88?'⭐':'🥔';const value=icon==='🎁'?1:icon==='⭐'?3:-2;
+   const el=document.createElement('div');el.className='item';el.textContent=icon;stage.append(el);
+   const x=Math.random()*Math.max(1,game.clientWidth-48);
+   const item={el,x,y:-58,value,speed:135+Math.random()*120};items.push(item);
+   el.style.transform=`translate(${x}px,${item.y}px)`;
+   spawnTimeout=setTimeout(()=>spawn(id),300+Math.random()*380);
+ }
+ function flash(text,bad){$('#message').textContent=text;$('#message').style.color=bad?'#ae2630':'#173b33';const expected=text;setTimeout(()=>{if($('#message').textContent===expected)$('#message').textContent='';},420);}
+ function animate(now,id){if(!running||id!==runId)return;
+   const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
+   const sr=sack.getBoundingClientRect(),gr=game.getBoundingClientRect();
+   items=items.filter(item=>{
+     item.y+=item.speed*dt;item.el.style.transform=`translate(${item.x}px,${item.y}px)`;
+     const ir=item.el.getBoundingClientRect();
+     if(ir.bottom>sr.top+7&&ir.top<sr.bottom&&ir.right>sr.left+9&&ir.left<sr.right-9){
+       score=Math.max(0,score+item.value);$('#score').textContent=score;
+       flash(item.value===3?'+3 ⭐':item.value===1?'+1 🎁':'−2 🥔',item.value<0);
+       item.el.remove();return false;
+     }
+     if(ir.top>gr.bottom){item.el.remove();return false;}return true;
+   });
+   frame=requestAnimationFrame(t=>animate(t,id));
+ }
+ function begin(){
+   running=false;clearTimeout(spawnTimeout);clearInterval(timer);cancelAnimationFrame(frame);clearItems();runId++;
+   score=0;remaining=20;saved=false;$('#score').textContent='0';$('#time').textContent='20';$('#message').textContent='';
+   $('#saveStatus').textContent='';$('#saveBtn').disabled=false;
+   $('#start').classList.add('hidden');$('#end').classList.add('hidden');
+   moveSack((game.clientWidth-sack.offsetWidth)/2);running=true;
+   const id=runId;lastFrame=performance.now();spawn(id);frame=requestAnimationFrame(t=>animate(t,id));
+   timer=setInterval(()=>{if(!running||id!==runId)return;remaining--;$('#time').textContent=remaining;if(remaining<=0)finish();},1000);
+ }
+ function finish(){running=false;clearTimeout(spawnTimeout);clearInterval(timer);cancelAnimationFrame(frame);clearItems();
+   $('#finalScore').textContent=score;
+   $('#verdict').textContent=score>=35?'Julemanden vil have dig på fast kontrakt!':score>=20?'Stærkt! Rensdyrene er imponerede.':score>=10?'Godt reddet. Men der ligger stadig pakker i sneen.':'Ho ho… måske én tur mere?';
+   $('#end').classList.remove('hidden');loadBoard();
+ }
+ async function saveScore(){if(saved)return;const name=$('#playerName').value.trim(),status=$('#saveStatus');
+   if(!name||name.length>20){status.textContent='Skriv et navn på 1-20 tegn.';return;}
+   if(!Number.isInteger(score)||score<0||score>999){status.textContent='Resultatet ligger uden for den tilladte grænse (0-999).';return;}
+   $('#saveBtn').disabled=true;status.textContent='Gemmer…';
+   try{await api('highscores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name,score})});saved=true;status.textContent='✅ Resultatet er gemt!';await loadBoard();}
+   catch(error){status.textContent='Kunne ikke gemme: '+error.message;$('#saveBtn').disabled=false;}
+ }
+ function pointerMove(e){if(!running)return;const r=game.getBoundingClientRect();moveSack(e.clientX-r.left-sack.offsetWidth/2);}
+ stage.addEventListener('pointerdown',pointerMove);stage.addEventListener('pointermove',pointerMove);
+ window.addEventListener('keydown',e=>{if(!running)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveSack(sackLeft+(e.key==='ArrowLeft'?-30:30));}});
+ function mobile(){return window.matchMedia('(max-width: 767px) and (pointer: coarse)').matches;}
+ $('#startBtn').addEventListener('click',()=>{
+   // Skal kaldes direkte fra klik-eventen; spillet starter uanset browserens fullscreen-støtte.
+   if(mobile()&&game.requestFullscreen&&!document.fullscreenElement){try{game.requestFullscreen().catch(()=>{});}catch(e){}}
+   begin();
+ });
+ $('#againBtn').addEventListener('click',begin);
+ $('#saveBtn').addEventListener('click',saveScore);
+ window.addEventListener('resize',()=>{if(!running)return;moveSack(sackLeft);});
+ moveSack((game.clientWidth-sack.offsetWidth)/2);loadBoard();
+})();
+</script>
+</body>
+</html>
