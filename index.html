@@ -3,7 +3,7 @@
   <head>
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'sha256-kzHsmf4W8XO/MFGHDNqVzg+lhAejKIceRvsNQPlK64Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://qwzobfabqwisfgigtfrz.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self';"
+      content="default-src 'self'; script-src 'sha256-2NYhe5NWoFKGj5BlVQLfKiEL3CKXmzQtwylKc3Aqkb8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://qwzobfabqwisfgigtfrz.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self';"
     />
     <meta
       name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure"
@@ -1218,6 +1218,22 @@
         18%,65% {opacity:1; transform:translate(-50%,-50%) rotate(-5deg) scale(1)}
         100% {opacity:0; transform:translate(-50%,-65%) rotate(-5deg) scale(1.05)}
       }
+
+        /* Team + individual highscores: separate scroll areas */
+        .highscore-window { gap: 5px; }
+        .highscore-window h2 { margin-bottom: 4px; font-size: clamp(17px, 4.5cqw, 26px); }
+        .score-section-title { text-align:center; font-size:clamp(12px,3.4cqw,18px); margin: 6px 0 3px; }
+        .score-scroll { min-height:0; overflow-y:auto; overflow-x:hidden; border:1px solid #e4dccc; border-radius:5px; scrollbar-gutter:stable; }
+        .team-score-scroll { flex:0 0 auto; height:clamp(110px,27%,170px); }
+        .individual-score-scroll { flex:1 1 auto; }
+        .score-table { border-collapse:collapse; table-layout:fixed; width:100%; font-size:clamp(11px,2.9cqw,16px); }
+        .score-table th { position:sticky; top:0; background:#eee5d6; z-index:1; font-size:.85em; text-align:left; padding:7px 3px; }
+        .score-table td { border-bottom:1px solid #e6dece; padding:8px 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .score-table th:last-child,.score-table td:last-child { text-align:right; font-weight:700; }
+        .team-score-scroll th:nth-child(3),.team-score-scroll td:nth-child(3) { text-align:center; }
+        .score-table tr.my-ranking { background:#d9efdd; font-weight:700; }
+        #playerTeam { max-width:100%; min-height:30px; }
+
     </style>
   </head>
 
@@ -1404,6 +1420,21 @@
                   autocomplete="nickname"
                 /><button id="saveBtn" type="button">GEM SCORE</button>
               </div>
+              <label for="playerTeam">Dit team</label>
+              <select id="playerTeam" required>
+                <option value="">Vælg team</option>
+                <option value="Susanne">Susanne</option>
+                <option value="Lotte">Lotte</option>
+                <option value="Klaus">Klaus</option>
+                <option value="Torben">Torben</option>
+                <option value="Dorte">Dorte</option>
+                <option value="Lykke">Lykke</option>
+                <option value="Sine">Sine</option>
+                <option value="Elisabeth">Elisabeth</option>
+                <option value="Steffen">Steffen</option>
+                <option value="Rasmus">Rasmus</option>
+                <option value="Gitte">Gitte</option>
+              </select>
               <p class="status" id="saveStatus" role="status"></p>
             </div>
           </div>
@@ -1423,8 +1454,20 @@
       <div id="highscoreOverlay" class="highscore-overlay hidden">
         <div class="highscore-window">
           <h2>🏆 Resultatliste</h2>
-
-          <ol id="boardShared" class="board"></ol>
+          <h3 class="score-section-title">TEAM HIGHSCORE</h3>
+          <div class="score-scroll team-score-scroll" tabindex="0" aria-label="Team highscore, rul for flere teams">
+            <table class="score-table"><colgroup><col style="width:12%"><col style="width:25%"><col style="width:38%"><col style="width:25%"></colgroup>
+              <thead><tr><th>Nr.</th><th>Team</th><th>Antal spillere</th><th>Point</th></tr></thead>
+              <tbody id="teamBoard"></tbody>
+            </table>
+          </div>
+          <h3 class="score-section-title">INDIVIDUEL HIGHSCORE</h3>
+          <div class="score-scroll individual-score-scroll" tabindex="0" aria-label="Individuel highscore, rul for flere resultater">
+            <table class="score-table"><colgroup><col style="width:11%"><col style="width:39%"><col style="width:23%"><col style="width:27%"></colgroup>
+              <thead><tr><th>Nr.</th><th>Navn</th><th>Team</th><th>Point</th></tr></thead>
+              <tbody id="boardShared"></tbody>
+            </table>
+          </div>
 
           <p id="boardStatus" class="status"></p>
 
@@ -1607,82 +1650,85 @@
           return text ? JSON.parse(text) : null;
         }
         let latestSaved = null;
+        const ALLOWED_TEAMS = ["Susanne", "Lotte", "Klaus", "Torben", "Dorte", "Lykke", "Sine", "Elisabeth", "Steffen", "Rasmus", "Gitte"];
         async function board(focusSaved = false) {
           const el = $("#boardShared");
+          const teamsEl = $("#teamBoard");
           const status = $("#boardStatus");
-
           try {
             const rows = [];
-
-            // Hent alle resultater fra Supabase i sider
             for (let offset = 0; offset < 100000; offset += 500) {
               const page = await api(
-                `highscores?select=name,score,created_at&order=score.desc,created_at.asc&limit=500&offset=${offset}`,
+                `highscores?select=name,team,score,created_at&order=score.desc,created_at.asc&limit=500&offset=${offset}`,
               );
-
-              if (!Array.isArray(page)) {
-                throw Error("Ugyldigt svar fra highscore.");
-              }
-
+              if (!Array.isArray(page)) throw Error("Ugyldigt svar fra highscore.");
               rows.push(...page);
-
               if (page.length < 500) break;
             }
-
             el.replaceChildren();
-
+            teamsEl.replaceChildren();
+            const addCell = (tr, text) => {
+              const td = document.createElement("td");
+              td.textContent = String(text);
+              tr.append(td);
+            };
             if (!rows.length) {
-              const li = document.createElement("li");
-              li.textContent = "Ingen resultater endnu.";
-              el.append(li);
+              const tr = document.createElement("tr");
+              const td = document.createElement("td");
+              td.colSpan = 4;
+              td.textContent = "Ingen resultater endnu.";
+              tr.append(td);
+              el.append(tr);
             }
-
             rows.forEach((row, index) => {
-              const li = document.createElement("li");
-              const b = document.createElement("b");
-
-              li.textContent = `${index + 1}. ${String(row.name).slice(0, 20)} `;
-
-              b.textContent = Number(row.score);
-              li.append(b);
-
-              // Fremhæv spillerens eget resultat
-              if (
-                latestSaved &&
-                row.created_at === latestSaved.created_at &&
-                row.name === latestSaved.name &&
-                Number(row.score) === latestSaved.score
-              ) {
-                li.classList.add("my-ranking");
-                li.setAttribute("aria-current", "true");
+              const tr = document.createElement("tr");
+              addCell(tr, `${index + 1}.`);
+              addCell(tr, String(row.name ?? "").slice(0, 20));
+              addCell(tr, ALLOWED_TEAMS.includes(row.team) ? row.team : "-");
+              addCell(tr, Number(row.score));
+              if (latestSaved && row.created_at === latestSaved.created_at &&
+                  row.name === latestSaved.name && Number(row.score) === latestSaved.score) {
+                tr.classList.add("my-ranking");
+                tr.setAttribute("aria-current", "true");
               }
-
-              el.append(li);
+              el.append(tr);
             });
-
+            // Only one personal best per normalized name within each team.
+            const grouped = new Map(ALLOWED_TEAMS.map(team => [team, new Map()]));
+            for (const row of rows) {
+              if (!grouped.has(row.team)) continue;
+              const name = String(row.name ?? "").trim().toLocaleLowerCase("da-DK");
+              if (!name) continue;
+              const best = grouped.get(row.team);
+              best.set(name, Math.max(best.get(name) ?? 0, Number(row.score) || 0));
+            }
+            const standings = ALLOWED_TEAMS.map(team => {
+              const scores = [...grouped.get(team).values()].sort((a,b) => b-a);
+              const top = scores.slice(0,5);
+              return { team, count:scores.length, points:top.length ? Math.round(top.reduce((a,b)=>a+b,0)/top.length) : 0 };
+            }).sort((a,b)=>b.points-a.points || b.count-a.count);
+            standings.forEach((item,index)=>{
+              const tr = document.createElement("tr");
+              if (index === 0 && item.count) tr.classList.add("my-ranking");
+              addCell(tr, `${index+1}.`);
+              addCell(tr, item.team);
+              addCell(tr, item.count);
+              addCell(tr, item.points);
+              teamsEl.append(tr);
+            });
             status.textContent = "";
-
-            // Scroll automatisk til spillerens placering
             if (focusSaved) {
               const own = el.querySelector(".my-ranking");
-
-              if (own) {
-                requestAnimationFrame(() => {
-                  el.scrollTop = Math.max(
-                    0,
-                    own.offsetTop - el.offsetTop - el.clientHeight / 2,
-                  );
-                });
-              }
+              if (own) requestAnimationFrame(() => {
+                const scroller = $(".individual-score-scroll");
+                scroller.scrollTop = Math.max(0, own.offsetTop - el.offsetTop - scroller.clientHeight/2);
+              });
             }
           } catch (e) {
-            status.textContent = e.message;
-
+            status.textContent = "Highscore er ikke tilgængelig endnu.";
             el.replaceChildren();
-
-            const li = document.createElement("li");
-            li.textContent = "Highscore er ikke tilgængelig endnu.";
-            el.append(li);
+            teamsEl.replaceChildren();
+            console.warn("Highscore:", e);
           }
           function initAudio() {
             if (!soundOn) return;
@@ -2224,15 +2270,20 @@
             status.textContent = "Score uden for tilladt interval.";
             return;
           }
+          const team = $("#playerTeam").value;
+          if (!ALLOWED_TEAMS.includes(team)) {
+            status.textContent = "Vælg et team.";
+            return;
+          }
           $("#saveBtn").disabled = true;
           status.textContent = "Gemmer…";
           try {
             const inserted = await api(
-              "highscores?select=name,score,created_at",
+              "highscores?select=name,team,score,created_at",
               {
                 method: "POST",
                 headers: { Prefer: "return=representation" },
-                body: JSON.stringify({ name, score }),
+                body: JSON.stringify({ name, score, team }),
               },
             );
             saved = true;
