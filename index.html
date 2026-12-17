@@ -3,7 +3,7 @@
   <head>
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'sha256-2NYhe5NWoFKGj5BlVQLfKiEL3CKXmzQtwylKc3Aqkb8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://qwzobfabqwisfgigtfrz.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self';"
+      content="default-src 'self'; script-src 'sha256-x4x2bTngo1wSc32u5h3dT2Tow3ulZVTLfX+T3dN0zEU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://qwzobfabqwisfgigtfrz.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self';"
     />
     <meta
       name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure"
@@ -1234,6 +1234,33 @@
         .score-table tr.my-ranking { background:#d9efdd; font-weight:700; }
         #playerTeam { max-width:100%; min-height:30px; }
 
+
+        /* A: Full-width, vertically stacked score form */
+        .end-save .save-row { display:block; }
+        .end-save .save-row input,
+        .end-save #playerTeam { display:block; width:100%; box-sizing:border-box; min-height:45px; padding:9px 12px; border:2px solid #a9b0b8; border-radius:8px; background:#fff; color:#15233d; font-size:16px; }
+        .end-save label { font-size:16px; margin:10px 0 5px; }
+        .end-save .save-team-button { display:block; width:100%; margin-top:12px; min-height:44px; background:#317653; color:white; border:0; border-radius:8px; font-size:16px; font-weight:700; cursor:pointer; }
+        .end-save .save-team-button:disabled { opacity:.5; }
+        .end-result { font-size:17px; }
+        .score-table { font-size:clamp(14px,3.5cqw,19px); }
+        .score-table th { font-size: .83em; padding:9px 9px; }
+        .score-table td { padding:9px 9px; }
+        .score-table th:last-child,.score-table td:last-child { padding-right:19px; }
+        .score-scroll { scrollbar-gutter:stable; }
+        .highscore-window { padding:clamp(10px,3cqw,20px); }
+        .score-section-title { font-size:clamp(15px,3.8cqw,21px); }
+        /* During mobile keyboard entry, give the form its own scrollable view. */
+        @media (pointer:coarse) {
+          #end.keyboard-open { overflow-y:auto !important; overscroll-behavior:contain; }
+          #end.keyboard-open .end-inner { transform:none !important; width:100% !important; height:auto !important; min-height:100% !important; padding:10px 12px 35px !important; box-sizing:border-box; }
+          #end.keyboard-open .end-scene,#end.keyboard-open .end-retry,#end.keyboard-open .end-highscore { display:none !important; }
+          #end.keyboard-open .end-result { padding:12px; min-height:0; }
+          #end.keyboard-open .end-result h1 { font-size:22px; margin-bottom:8px; }
+          #end.keyboard-open .end-result p { margin:6px 0; }
+          #end.keyboard-open .end-save { margin-top:10px; }
+        }
+
     </style>
   </head>
 
@@ -1418,7 +1445,7 @@
                   maxlength="20"
                   placeholder="Fx Kenneth"
                   autocomplete="nickname"
-                /><button id="saveBtn" type="button">GEM SCORE</button>
+                />
               </div>
               <label for="playerTeam">Dit team</label>
               <select id="playerTeam" required>
@@ -1435,6 +1462,7 @@
                 <option value="Rasmus">Rasmus</option>
                 <option value="Gitte">Gitte</option>
               </select>
+              <button id="saveBtn" class="save-team-button" type="button">GEM SCORE</button>
               <p class="status" id="saveStatus" role="status"></p>
             </div>
           </div>
@@ -2379,6 +2407,21 @@
         });
         $("#againBtn").addEventListener("click", begin);
         $("#saveBtn").addEventListener("click", save);
+        // Mobile keyboards can cover the name field inside the scaled game canvas.
+        // Temporarily switch the end screen to a scrollable, unscaled form.
+        const nameField = $("#playerName");
+        const endScreen = $("#end");
+        nameField.addEventListener("focus", () => {
+          if (!window.matchMedia("(pointer:coarse)").matches) return;
+          endScreen.classList.add("keyboard-open");
+          setTimeout(() => nameField.scrollIntoView({block:"center",behavior:"smooth"}), 250);
+        });
+        nameField.addEventListener("blur", () => {
+          setTimeout(() => {
+            if (document.activeElement !== nameField) endScreen.classList.remove("keyboard-open");
+          }, 180);
+        });
+
         // Fælles highscorevindue
         function openHighscore() {
           $("#highscoreOverlay").classList.remove("hidden");
